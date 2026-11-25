@@ -1971,7 +1971,7 @@ main, .couple, .section { overflow-x: clip; }
 .spot {
   position: absolute;
   z-index: 1;
-  width: var(--spot);
+  width: max(var(--spot), 40px);
   aspect-ratio: 4 / 5;
   padding: 0;
   transform: translate(-50%, -50%);
