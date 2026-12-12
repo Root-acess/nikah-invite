@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { beat } from '../utils/beat';
+  
+
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
 
