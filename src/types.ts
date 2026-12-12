@@ -23,6 +23,8 @@ export interface WeddingEvent {
   image?: string;
   /** Width and height of that picture in pixels, so the page keeps its shape while it loads. */
   imageSize?: [number, number];
+  /** Optional page of its own for this event (the Walima has one). */
+  href?: string;
 }
 
 export interface VenueInfo {

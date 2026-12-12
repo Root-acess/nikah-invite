@@ -39,6 +39,11 @@ function EventItem({ event, last }: { event: WeddingEvent; last: boolean }) {
           <Icon name="dish" />
         </div>
       )}
+      {event.href && (
+        <a className="btn timeline__link" href={event.href}>
+          Open the {event.title} invitation
+        </a>
+      )}
     </li>
   );
 }

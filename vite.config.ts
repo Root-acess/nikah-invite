@@ -23,8 +23,25 @@ function socialPreview(): Plugin {
   };
 }
 
+/** Lets /reception open reception.html while developing and previewing. Hosts do the same through _redirects / vercel.json. */
+function cleanUrls(): Plugin {
+  const rewrite = (req: { url?: string }, _res: unknown, next: () => void) => {
+    if (req.url && /^\/reception\/?(\?.*)?$/.test(req.url)) req.url = '/reception.html';
+    next();
+  };
+  return {
+    name: 'clean-urls',
+    configureServer: (server) => void server.middlewares.use(rewrite),
+    configurePreviewServer: (server) => void server.middlewares.use(rewrite),
+  };
+}
+
 // base './' lets the built site work on Netlify, Vercel, GitHub Pages or any sub-folder.
 export default defineConfig({
   base: './',
-  plugins: [react(), socialPreview()],
+  plugins: [react(), socialPreview(), cleanUrls()],
+  build: {
+    // Two pages: the invitation (/) and the night-sky Walima page (/reception).
+    rollupOptions: { input: { main: 'index.html', reception: 'reception.html' } },
+  },
 });

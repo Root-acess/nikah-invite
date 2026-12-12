@@ -52,6 +52,7 @@ export const walima: WeddingEvent = {
   endISO: '2027-01-02T22:30:00+05:30',
   timeLabel: '7:30 PM onwards',
   description: 'A grand celebration of love, family and togetherness. Guest arrival and reception, followed by dinner.',
+  href: 'reception',
 };
 
 export const events: WeddingEvent[] = [
@@ -217,4 +218,24 @@ export const RSVP: RsvpConfig = {
   ],
   arrivalSlots: ['Before 12:00 PM', '12:00 PM to 1:30 PM', '1:30 PM to 3:00 PM', 'After 3:00 PM'],
   replyBy: '',
+};
+
+/** Words for the night-sky Walima page at /reception. Dates, venue, family and contacts come from the sections above. */
+export const reception = {
+  lede: 'The Walima of',
+  arabic: 'أَهْلًا وَسَهْلًا',
+  welcomeLines: [
+    'Assalamu Alaikum.',
+    'You are warmly welcome to celebrate with us under the night sky.',
+  ],
+  tagline: 'A grand celebration of love, family and togetherness',
+  quote: 'The finest moments become cherished memories when celebrated with the people we hold dear.',
+  invite:
+    'With immense joy and the love and blessings of our families, we cordially invite you and your family to grace the evening of celebration marking the Walima of',
+  arrival: 'Guest arrival & reception',
+  followedBy: 'Followed by dinner',
+  ending: [
+    'Your presence is the finest gift, your smiles the loveliest blessing, and your company the making of memories we shall treasure.',
+    'We look forward to welcoming you and celebrating this special evening together.',
+  ],
 };
