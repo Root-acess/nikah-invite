@@ -104,6 +104,19 @@ The page only asks for arrival time when a guest ticks the Nikah, because arriva
 `=SUMIFS(C:C, E:E, "Veg")` and `=SUMIFS(C:C, E:E, "Non-veg")` (adjust the column letters to your sheet) to
 total guests by meal, and a `COUNTIF` on the events column to count each day.
 
+## The Walima page (/reception)
+
+`/reception` is a second, night-sky page for the Walima: a moon that rises, twinkling stars with the odd shooting star,
+a mosque skyline with lit windows, an animated welcome, a parchment **paigam** that unrolls as you scroll (date, time,
+venue, parents, family), a countdown, a night-mode map that draws its route and drops a pin (with the live Google map one
+tap away), and a closing message. The nasheed plays here too, and the moon, names and countdown glow with it.
+
+- Words, date and venue come from `src/config.ts` (`walima`, `venues`, `reception`). The Walima card in the invitation links to it.
+- It is a second HTML file (`reception.html`), so no router is needed. Netlify (`public/_redirects`), Vercel (`vercel.json`)
+  and GitHub Pages serve it at `/reception`. If you host somewhere else, make `/reception` serve `reception.html`.
+- The sketch map is illustrative. The real address drives the Directions button and the live map.
+- For a WhatsApp preview of this page, `public/og-reception.png` is used (same `SITE_URL` rule as below).
+
 ## Phones
 
 Built phone-first, since the invite is shared by WhatsApp. Buttons are at least 48 px, the page respects notches and
