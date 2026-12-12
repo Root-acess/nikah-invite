@@ -5,7 +5,7 @@ import { MusicButton } from '../components/MusicButton';
 import { Icon } from '../components/Icons';
 import { useMusic } from '../hooks/useMusic';
 import { telOf, fmtDate, fmtTime } from '../utils/format';
-import { Fireflies, Letters, WordReveal, useCountdown, useReveal, useScrollVar } from './anim';
+import { Fireflies, Letters, WordReveal, useBeatGlow, useCountdown, useMoonParallax, useReveal } from './anim';
 import { NightMap } from './NightMap';
 import { NightSky } from './NightSky';
 import { Paigam } from './Paigam';
@@ -15,7 +15,8 @@ function Moon() {
   return (
     <div className="rc-moon" aria-hidden="true">
       <div className="rc-moon__glow" />
-      <svg viewBox="0 0 200 200" className="rc-moon__disc">
+      <div className="rc-moon__disc">
+      <svg viewBox="0 0 200 200" className="rc-moon__float">
         <defs>
           <radialGradient id="rc-moon-g" cx="38%" cy="34%" r="75%">
             <stop offset="0" stopColor="#fffaf0" />
@@ -33,6 +34,7 @@ function Moon() {
         </g>
         <circle cx="100" cy="100" r="92" fill="none" stroke="#fff" strokeOpacity="0.35" />
       </svg>
+      </div>
     </div>
   );
 }
@@ -47,14 +49,18 @@ function Clouds() {
   );
 }
 
-function Hero({ open, onOpen }: { open: boolean; onOpen: () => void }) {
+function Hero({ open, ready, onOpen }: { open: boolean; ready: boolean; onOpen: () => void }) {
   return (
-    <header className={`rc-hero ${open ? 'is-open' : ''}`}>
+    <header className={`rc-hero ${open ? 'is-open' : ''} ${ready ? 'is-ready' : ''}`}>
       <Moon />
       <Clouds />
       <Fireflies count={14} />
       <div className="rc-hero__text">
-        <p className="rc-hero__lede">{open ? reception.lede : 'You are invited'}</p>
+        <p className="rc-hero__lede">
+          <span className="rc-lede rc-lede--a">You are invited</span>
+          <span className="rc-lede rc-lede--b">{reception.lede}</span>
+        </p>
+        <div className="rc-halo" aria-hidden="true" />
         <h1 className="rc-names" aria-label={`${groom.name} and ${bride.name}`}>
           <Letters text={groom.name} className="rc-names__a" />
           <span className="rc-names__amp" aria-hidden="true">
@@ -67,11 +73,9 @@ function Hero({ open, onOpen }: { open: boolean; onOpen: () => void }) {
           <span>{fmtTime(walima.startISO)} onwards</span>
         </p>
       </div>
-      {!open && (
-        <button type="button" className="btn btn--solid rc-begin" onClick={onOpen}>
-          Open the night
-        </button>
-      )}
+      <button type="button" className="btn btn--solid rc-begin" onClick={onOpen} disabled={open || !ready} tabIndex={open ? -1 : 0} aria-hidden={open}>
+        Open the night
+      </button>
       <a className="rc-cue" href="#welcome" aria-label="Scroll down">
         <span />
       </a>
@@ -190,9 +194,22 @@ function Closing() {
 
 export function ReceptionApp() {
   const [open, setOpen] = useState(false);
-  const music = useMusic();
-  useScrollVar();
+  const music = useMusic({ cssVar: false });
+  const [ready, setReady] = useState(false);
+  useMoonParallax();
+  useBeatGlow(open && music.playing);
   useReveal();
+
+  // Let the fonts arrive first, so the opening never re-flows halfway through.
+  useEffect(() => {
+    const done = () => setReady(true);
+    const t = window.setTimeout(done, 2500);
+    void document.fonts?.ready.then(() => {
+      window.clearTimeout(t);
+      done();
+    });
+    return () => window.clearTimeout(t);
+  }, []);
 
   // Hold the page still until the guest opens the night. That tap is also what lets the music start.
   useEffect(() => {
@@ -211,7 +228,7 @@ export function ReceptionApp() {
   return (
     <>
       <NightSky awake={open} />
-      <Hero open={open} onOpen={handleOpen} />
+      <Hero open={open} ready={ready} onOpen={handleOpen} />
       <main className="rc-main">
         <Welcome />
         <Paigam />

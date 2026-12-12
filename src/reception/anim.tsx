@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
+import { beat } from '../utils/beat';
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
 
@@ -61,25 +62,48 @@ export function useReveal() {
   }, []);
 }
 
-/** Publishes scroll position as --sy so CSS can do parallax. */
-export function useScrollVar() {
+/** Moves the moon a little slower than the page. Writes one element's transform; nothing else is touched. */
+export function useMoonParallax() {
   useEffect(() => {
+    const moon = document.querySelector<HTMLElement>('.rc-moon');
+    if (!moon || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let raf = 0;
-    const root = document.documentElement.style;
     const update = () => {
       raf = 0;
-      root.setProperty('--sy', String(Math.round(window.scrollY)));
+      const y = window.scrollY;
+      if (y < window.innerHeight * 1.3) moon.style.transform = `translate3d(0, ${(y * 0.22).toFixed(1)}px, 0)`;
     };
     const on = () => {
       if (!raf) raf = requestAnimationFrame(update);
     };
-    update();
     window.addEventListener('scroll', on, { passive: true });
     return () => {
       window.removeEventListener('scroll', on);
       cancelAnimationFrame(raf);
     };
   }, []);
+}
+
+/** Lets the music pulse the moon and the glow behind the names, by writing opacity and scale on two elements only. */
+export function useBeatGlow(active: boolean) {
+  useEffect(() => {
+    if (!active) return;
+    const halo = document.querySelector<HTMLElement>('.rc-halo');
+    const glow = document.querySelector<HTMLElement>('.rc-moon__glow');
+    let raf = 0;
+    let last = -1;
+    const tick = () => {
+      const v = beat.value;
+      if (Math.abs(v - last) > 0.015) {
+        last = v;
+        if (halo) halo.style.opacity = (0.35 + v * 0.65).toFixed(2);
+        if (glow) glow.style.transform = `scale(${(1 + v * 0.22).toFixed(3)})`;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [active]);
 }
 
 export function useCountdown(targetISO: string) {

@@ -40,12 +40,12 @@ export function NightSky({ awake }: { awake: boolean }) {
     let bright = 0.45; // dim before the guest opens the night, full after
 
     const build = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       w = window.innerWidth;
       h = window.innerHeight;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
-      const count = w < 640 ? 110 : 190;
+      const count = w < 640 ? 80 : 150;
       stars = Array.from({ length: count }, () => {
         const depth = [0.1, 0.25, 0.5][Math.floor(Math.random() * 3)] ?? 0.1;
         return {
