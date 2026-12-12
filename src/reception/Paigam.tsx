@@ -19,10 +19,10 @@ export function Paigam() {
     if (!wrap || !sheet) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let raf = 0;
+    let h = sheet.offsetHeight;
 
     const update = () => {
       raf = 0;
-      const h = sheet.offsetHeight;
       const top = sheet.getBoundingClientRect().top;
       const reveal = reduce ? h : Math.max(0, Math.min(h, window.innerHeight * 0.9 - top));
       wrap.style.setProperty('--reveal', `${reveal}px`);
@@ -35,7 +35,13 @@ export function Paigam() {
     update();
     window.addEventListener('scroll', on, { passive: true });
     window.addEventListener('resize', on);
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(on) : null;
+    const ro =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            h = sheet.offsetHeight;
+            on();
+          })
+        : null;
     ro?.observe(sheet);
     return () => {
       window.removeEventListener('scroll', on);

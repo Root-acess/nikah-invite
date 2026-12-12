@@ -88,7 +88,7 @@ function createSynth(): SynthHandle | null {
 
 type Engine = 'youtube' | 'file' | 'synth';
 
-export function useMusic() {
+export function useMusic({ cssVar = true }: { cssVar?: boolean } = {}) {
   const fileRef = useRef<HTMLAudioElement | null>(null);
   const synthRef = useRef<SynthHandle | null>(null);
   const engineRef = useRef<Engine | null>(null);
@@ -126,19 +126,19 @@ export function useMusic() {
       beat.value = value;
       if (Math.abs(value - shown) > 0.01) {
         shown = value;
-        root.setProperty('--beat', value.toFixed(2));
+        if (cssVar) root.setProperty('--beat', value.toFixed(2));
       }
       rafRef.current = requestAnimationFrame(tick);
     };
     cancelAnimationFrame(rafRef.current);
     rafRef.current = requestAnimationFrame(tick);
-  }, []);
+  }, [cssVar]);
 
   const stopBeat = useCallback(() => {
     cancelAnimationFrame(rafRef.current);
     beat.value = 0;
-    document.documentElement.style.setProperty('--beat', '0');
-  }, []);
+    if (cssVar) document.documentElement.style.setProperty('--beat', '0');
+  }, [cssVar]);
 
   /** Routes the playing file through an analyser. If anything fails, the music still plays; only the pulse is lost. */
   const attachAnalyser = useCallback(
