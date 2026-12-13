@@ -88,13 +88,19 @@ function createSynth(): SynthHandle | null {
 
 type Engine = 'youtube' | 'file' | 'synth';
 
-export function useMusic({ cssVar = true }: { cssVar?: boolean } = {}) {
+interface Track {
+  youtubeId: string;
+  src: string;
+  volume: number;
+}
+
+export function useMusic({ cssVar = true, track = MUSIC }: { cssVar?: boolean; track?: Track } = {}) {
   const fileRef = useRef<HTMLAudioElement | null>(null);
   const synthRef = useRef<SynthHandle | null>(null);
   const engineRef = useRef<Engine | null>(null);
   const ytRef = useRef<YTPlayer | null>(null);
   const ytReadyRef = useRef(false);
-  const ytFailedRef = useRef(!MUSIC.youtubeId);
+  const ytFailedRef = useRef(!track.youtubeId);
   const wantPlayRef = useRef(false);
   const analyserRef = useRef<{ ctx: AudioContext; analyser: AnalyserNode } | null>(null);
   const rafRef = useRef(0);
@@ -183,9 +189,9 @@ export function useMusic({ cssVar = true }: { cssVar?: boolean } = {}) {
       return;
     }
     if (!fileRef.current) {
-      const audio = new Audio(MUSIC.src);
+      const audio = new Audio(track.src);
       audio.loop = true;
-      audio.volume = MUSIC.volume;
+      audio.volume = track.volume;
       audio.preload = 'metadata';
       fileRef.current = audio;
     }
@@ -208,7 +214,7 @@ export function useMusic({ cssVar = true }: { cssVar?: boolean } = {}) {
 
   // Load the YouTube player once, hidden off-screen, so it is ready before the guest taps Open.
   useEffect(() => {
-    const videoId = MUSIC.youtubeId;
+    const videoId = track.youtubeId;
     if (!videoId) return;
 
     let cancelled = false;
@@ -248,7 +254,7 @@ export function useMusic({ cssVar = true }: { cssVar?: boolean } = {}) {
         events: {
           onReady: () => {
             ytReadyRef.current = true;
-            ytRef.current?.setVolume(Math.round(MUSIC.volume * 100));
+            ytRef.current?.setVolume(Math.round(track.volume * 100));
             if (wantPlayRef.current) ytRef.current?.playVideo();
           },
           onStateChange: (e) => {

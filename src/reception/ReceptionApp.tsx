@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { bride, contacts, groom, reception, walima } from '../config';
+import { RECEPTION_MUSIC, bride, contacts, groom, reception, walima } from '../config';
 import { MusicButton } from '../components/MusicButton';
 import { Icon } from '../components/Icons';
 import { useMusic } from '../hooks/useMusic';
@@ -194,7 +194,7 @@ function Closing() {
 
 export function ReceptionApp() {
   const [open, setOpen] = useState(false);
-  const music = useMusic({ cssVar: false });
+  const music = useMusic({ cssVar: false, track: RECEPTION_MUSIC });
   const [ready, setReady] = useState(false);
   useMoonParallax();
   useBeatGlow(open && music.playing);

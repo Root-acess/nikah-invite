@@ -184,6 +184,13 @@ export const gallery: GalleryPhoto[] = [
   { src: photo(6), alt: 'Woodland Odisha Restaurant & Convention, photo 6', wide: true },
 ];
 
+/** The song for the night-sky /reception page. The invitation keeps using MUSIC above. */
+export const RECEPTION_MUSIC = {
+  youtubeId: '',
+  src: `${import.meta.env.BASE_URL}audio/reception.mp3`,
+  volume: 0.6,
+};
+
 export const MUSIC = {
   /**
    * Optional YouTube video ID (the part after v= in a YouTube link). Leave '' to use the audio file below.
